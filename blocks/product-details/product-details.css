@@ -146,3 +146,58 @@
   overflow: hidden;
   white-space: nowrap;
 }
+
+/* stylelint-disable no-duplicate-selectors, no-descending-specificity -- Legallais theme overrides are kept in their own section, after the template rules, so template upgrades stay easy to merge */
+
+/* ==========================================================================
+   Legallais theme: 24px product title, bold price, light blue-grey buy box.
+   ========================================================================== */
+.product-details__right-column {
+  color: var(--text-color);
+}
+
+.product-details .pdp-header__title {
+  color: var(--legallais-anthracite);
+  font: normal normal 700 2.4rem/3.2rem var(--heading-font-family);
+}
+
+.product-details .pdp-header__sku {
+  color: var(--legallais-grey-muted);
+  font: var(--type-details-caption-2-font);
+}
+
+.product-details .pdp-price,
+.product-details .pdp-price__amount {
+  color: var(--text-color);
+  font: normal normal 700 2.2rem/2.6rem var(--body-font-family);
+}
+
+.product-details .pdp-price-range__label {
+  color: var(--legallais-grey-subtle);
+  font: var(--type-details-caption-1-font);
+}
+
+.product-details__configuration {
+  padding: var(--spacing-small);
+  border-radius: var(--radius-small);
+  background-color: var(--legallais-info-tint);
+}
+
+.product-details__quantity .dropin-incrementer {
+  background-color: #fff;
+}
+
+.product-details__attributes,
+.product-details__description {
+  color: var(--text-color);
+}
+
+.product-details__attributes ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+.product-details__attributes li {
+  padding-block: var(--spacing-xsmall);
+  border-bottom: 1px solid var(--legallais-border-light);
+}

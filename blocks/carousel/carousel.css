@@ -170,3 +170,45 @@ main > .section .carousel-wrapper {
         --slide-content-width: auto;
     }
 }
+
+/* stylelint-disable no-duplicate-selectors, no-descending-specificity -- Legallais theme overrides are kept in their own section, after the template rules, so template upgrades stay easy to merge */
+
+/* Legallais theme */
+.carousel .carousel-slide .carousel-slide-content {
+  border-radius: var(--radius);
+  background-color: rgb(25 25 25 / 85%);
+}
+
+.carousel .carousel-slide .carousel-slide-content h2,
+.carousel .carousel-slide .carousel-slide-content h3 {
+  color: var(--legallais-yellow);
+}
+
+.carousel .carousel-slide-indicator button:disabled,
+.carousel .carousel-slide-indicator button:hover,
+.carousel .carousel-slide-indicator button:focus-visible {
+  background-color: var(--legallais-yellow);
+}
+
+.carousel .carousel-navigation-buttons button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background-color: var(--legallais-yellow);
+  color: var(--legallais-black);
+  cursor: pointer;
+}
+
+.carousel .carousel-navigation-buttons button:hover,
+.carousel .carousel-navigation-buttons button:focus-visible {
+  background-color: var(--legallais-yellow-hover);
+}
+
+.carousel .carousel-navigation-buttons button::after {
+  border-top: 2px solid currentcolor;
+  border-right: 2px solid currentcolor;
+}

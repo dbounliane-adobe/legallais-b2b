@@ -71,3 +71,82 @@ footer .footer p {
         padding: 40px 32px 24px;
     }
 }
+
+/* stylelint-disable no-duplicate-selectors, no-descending-specificity -- Legallais theme overrides are kept in their own section, after the template rules, so template upgrades stay easy to merge */
+
+/* ==========================================================================
+   Legallais theme: light grey footer, 14px anthracite links,
+   bold uppercase titles with the yellow triangle marker.
+   ========================================================================== */
+footer {
+  background-color: var(--footer-background);
+  color: var(--text-color);
+  font: var(--type-body-2-default-font);
+  letter-spacing: normal;
+}
+
+footer .footer > div {
+  max-width: var(--content-max-width);
+  box-sizing: border-box;
+}
+
+footer .footer .default-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small);
+  padding: var(--spacing-medium);
+  border-radius: var(--radius-small);
+  background-color: var(--legallais-border-light);
+}
+
+footer .footer p {
+  color: var(--legallais-anthracite);
+  font: var(--type-body-2-default-font);
+  line-height: 2.8rem;
+}
+
+footer .footer p:first-child {
+  position: relative;
+  padding-left: var(--spacing-small);
+  color: var(--text-color);
+  font: var(--type-details-overline-font);
+  letter-spacing: normal;
+  text-transform: uppercase;
+}
+
+footer .footer p:first-child::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 8px solid var(--legallais-yellow);
+  transform: translateY(-50%);
+}
+
+footer .footer a:any-link {
+  color: var(--legallais-anthracite);
+  font: var(--type-body-2-default-font);
+  line-height: 2.8rem;
+  text-decoration: none;
+}
+
+footer .footer a:hover {
+  color: var(--legallais-black);
+  text-decoration: underline;
+}
+
+.storeview-switcher-button {
+  color: var(--legallais-anthracite);
+  font: var(--type-body-2-strong-font);
+}
+
+@media (min-width: 900px) {
+  footer .footer .default-content-wrapper {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-small) var(--spacing-medium);
+  }
+}

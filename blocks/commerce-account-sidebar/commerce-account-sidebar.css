@@ -51,3 +51,28 @@
     align-items: center;
     justify-content: center;
 }
+
+/* stylelint-disable no-duplicate-selectors, no-descending-specificity -- Legallais theme overrides are kept in their own section, after the template rules, so template upgrades stay easy to merge */
+
+/* Legallais theme: active item uses the yellow tint and marker */
+.commerce-account-sidebar-wrapper .commerce-account-sidebar .commerce-account-sidebar-item {
+    color: var(--text-color);
+    transition: background-color 0.2s ease;
+}
+
+.commerce-account-sidebar-wrapper .commerce-account-sidebar .commerce-account-sidebar-item:hover {
+    background-color: var(--legallais-yellow-tint);
+    text-decoration: none;
+}
+
+.commerce-account-sidebar-wrapper .commerce-account-sidebar .commerce-account-sidebar-item-active,
+.commerce-account-sidebar-wrapper .commerce-account-sidebar .commerce-account-sidebar-item-active:hover {
+    border-color: var(--legallais-yellow);
+    background-color: var(--legallais-yellow-tint);
+    box-shadow: inset 4px 0 0 var(--legallais-yellow);
+}
+
+.commerce-account-sidebar-item-subtitle {
+    color: var(--legallais-grey-muted);
+    font: var(--type-body-2-default-font);
+}

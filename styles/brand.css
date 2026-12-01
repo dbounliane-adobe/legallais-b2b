@@ -1,0 +1,68 @@
+/*
+ * Legallais brand tokens
+ * Extracted from legallais.com (archived captures, see migration-work/brand.json).
+ * styles.css maps the Adobe Commerce drop-in tokens onto these values.
+ */
+:root {
+  /* fonts */
+  --body-font-family: lato, lato-fallback, arial, sans-serif;
+  --heading-font-family: lato, lato-fallback, arial, sans-serif;
+
+  /* brand colors */
+  --legallais-yellow: #ffe000;
+  --legallais-yellow-hover: #ffcc0c;
+  --legallais-yellow-tint: #fff6d9;
+  --legallais-black: #191919;
+  --legallais-anthracite: #3c3c3c;
+  --legallais-grey-muted: #757575;
+  --legallais-grey-subtle: #7c7c7c;
+  --legallais-border: #cecece;
+  --legallais-border-light: #ededed;
+  --legallais-light: #f5f5f5;
+  --legallais-light-alt: #f7f7f7;
+  --legallais-info-tint: #f4f8fa;
+  --legallais-blue: #218ec0;
+  --legallais-blue-hover: #1d7eaa;
+  --legallais-red: #ec1b34;
+  --legallais-green: #019640;
+
+  /* semantic colors */
+  --background-color: #fff;
+  --text-color: var(--legallais-black);
+  --text-secondary-color: var(--legallais-anthracite);
+  --link-color: var(--legallais-blue);
+  --link-hover-color: var(--legallais-blue-hover);
+  --light-color: var(--legallais-light);
+  --dark-color: var(--legallais-black);
+  --header-top-background: var(--legallais-black);
+  --header-bottom-background: #fff;
+  --footer-background: var(--legallais-light);
+
+  /* heading sizes */
+  --heading-font-size-xxl: 3.2rem;
+  --heading-font-size-xl: 2.4rem;
+  --heading-font-size-l: 2.2rem;
+  --heading-font-size-m: 2rem;
+  --heading-font-size-s: 1.8rem;
+  --heading-font-size-xs: 1.6rem;
+
+  /* layout */
+  --content-max-width: 1280px;
+  --header-top-height: 6.4rem;
+  --header-bottom-height: 0rem;
+  --nav-height: calc(var(--header-top-height) + var(--header-bottom-height));
+
+  /* shape */
+  --radius-small: 2px;
+  --radius: 8px;
+  --radius-large: 16px;
+  --shadow-popover: 0 8px 32px 0 rgb(0 0 0 / 12%);
+  --shadow-menu: 0 1px 8px 0 rgb(0 0 0 / 12%);
+}
+
+@media (min-width: 900px) {
+  :root {
+    --header-top-height: 8rem;
+    --header-bottom-height: 7.2rem;
+  }
+}

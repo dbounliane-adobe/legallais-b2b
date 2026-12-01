@@ -31,3 +31,15 @@
     order: unset;
   }
 }
+
+/* stylelint-disable no-duplicate-selectors, no-descending-specificity -- Legallais theme overrides are kept in their own section, after the template rules, so template upgrades stay easy to merge */
+
+/* Legallais theme */
+.columns h2,
+.columns h3 {
+  margin-top: 0;
+}
+
+.columns > div > .columns-img-col img {
+  border-radius: 4px;
+}

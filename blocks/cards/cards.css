@@ -29,3 +29,45 @@
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
+
+/* stylelint-disable no-duplicate-selectors, no-descending-specificity -- Legallais theme overrides are kept in their own section, after the template rules, so template upgrades stay easy to merge */
+
+/* Legallais theme: white tiles, light grey border, soft shadow on hover */
+.cards > ul {
+  gap: var(--spacing-small);
+}
+
+.cards > ul > li {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--legallais-border);
+  border-radius: 4px;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.cards > ul > li:hover {
+  border-color: var(--legallais-border);
+  box-shadow: var(--shadow-popover);
+}
+
+.cards .cards-card-image {
+  background-color: var(--legallais-light-alt);
+}
+
+.cards .cards-card-body {
+  margin: var(--spacing-small) var(--spacing-small) var(--spacing-medium);
+  color: var(--text-color);
+  font: var(--type-body-1-default-font);
+}
+
+.cards .cards-card-body p {
+  margin: 0 0 var(--spacing-xsmall);
+}
+
+.cards .cards-card-body strong,
+.cards .cards-card-body h3,
+.cards .cards-card-body h4 {
+  color: var(--text-color);
+  font: var(--type-body-1-strong-font);
+}

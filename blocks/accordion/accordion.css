@@ -59,3 +59,27 @@
     border-top: 1px solid #dadada;
     background-color: var(--background-color);
 }
+
+/* stylelint-disable no-duplicate-selectors, no-descending-specificity -- Legallais theme overrides are kept in their own section, after the template rules, so template upgrades stay easy to merge */
+
+/* Legallais theme */
+.accordion details {
+  border-color: var(--legallais-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.accordion details summary {
+  font: var(--type-body-1-strong-font);
+  color: var(--text-color);
+}
+
+.accordion details[open] summary,
+.accordion details summary:focus,
+.accordion details summary:hover {
+  background-color: var(--legallais-light);
+}
+
+.accordion details[open] .accordion-item-body {
+  border-top-color: var(--legallais-border);
+}

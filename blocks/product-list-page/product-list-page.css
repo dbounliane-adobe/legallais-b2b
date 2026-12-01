@@ -137,3 +137,98 @@
         justify-content: flex-end;
     }
 }
+
+/* stylelint-disable no-duplicate-selectors, no-descending-specificity -- Legallais theme overrides are kept in their own section, after the template rules, so template upgrades stay easy to merge */
+
+/* ==========================================================================
+   Legallais theme: bordered product tiles, blue underlined product names,
+   bold prices, compact filter sidebar.
+   ========================================================================== */
+.block.product-list-page .search__result-info {
+  color: var(--legallais-grey-muted);
+  font: var(--type-body-1-strong-font);
+}
+
+.block.product-list-page .search__result-info strong {
+  color: var(--legallais-grey-muted);
+  font-weight: 700;
+}
+
+.block.product-list-page .search__view-facets button[data-count]::after {
+  background-color: var(--legallais-yellow);
+  color: var(--legallais-black);
+  font-weight: 700;
+}
+
+/* filters */
+.block.product-list-page .search__facets .product-discovery-facet {
+  padding-block: var(--spacing-small);
+  border-bottom: 1px solid var(--legallais-border-light);
+}
+
+.block.product-list-page .search__facets .product-discovery-facet__header {
+  color: var(--legallais-anthracite);
+  font: var(--type-body-2-strong-font);
+}
+
+.block.product-list-page .search__facets .product-discovery-facet__bucket {
+  color: var(--text-color);
+  font: var(--type-body-2-default-font);
+}
+
+@media only screen and (min-width: 768px) {
+  .block.product-list-page .search__facets {
+    align-self: start;
+    padding: 0 var(--spacing-xsmall);
+    border: 1px solid var(--legallais-border);
+    border-radius: var(--radius-small);
+  }
+}
+
+/* product tiles */
+.block.product-list-page .product-discovery-product-list__grid {
+  gap: var(--spacing-small);
+}
+
+.block.product-list-page .dropin-product-item-card {
+  box-sizing: border-box;
+  border: 1px solid var(--legallais-border);
+  border-radius: var(--radius-small);
+  background-color: #fff;
+  color: var(--text-color);
+  transition: box-shadow 0.2s ease;
+}
+
+.block.product-list-page .dropin-product-item-card:hover {
+  box-shadow: var(--shadow-popover);
+}
+
+.block.product-list-page .dropin-product-item-card__image-container {
+  padding: var(--spacing-small);
+  box-sizing: border-box;
+}
+
+.block.product-list-page .dropin-product-item-card__content {
+  color: var(--text-color);
+}
+
+.block.product-list-page .dropin-product-item-card__title,
+.block.product-list-page .dropin-product-item-card__title a {
+  color: var(--link-color);
+  font: var(--type-body-1-default-font);
+  text-decoration: underline;
+}
+
+.block.product-list-page .dropin-product-item-card__title a:hover {
+  color: var(--link-hover-color);
+}
+
+.block.product-list-page .dropin-product-item-card__sku {
+  color: var(--legallais-grey-subtle);
+  font: var(--type-details-caption-1-font);
+}
+
+.block.product-list-page .dropin-product-item-card__price {
+  color: var(--text-color);
+  font: normal normal 700 2.2rem/2.6rem var(--body-font-family);
+}

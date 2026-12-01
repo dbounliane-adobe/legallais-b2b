@@ -35,3 +35,52 @@
     padding: 40px 32px;
   }
 }
+
+/* stylelint-disable no-duplicate-selectors, no-descending-specificity -- Legallais theme overrides are kept in their own section, after the template rules, so template upgrades stay easy to merge */
+
+/* Legallais theme: contained promotional banner, bold yellow uppercase headline */
+.hero-container .hero-wrapper {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--legallais-black);
+}
+
+.hero h1 {
+  width: 100%;
+  margin: 0 auto;
+  color: var(--legallais-yellow);
+  font: normal normal 900 3.2rem/1.1 var(--heading-font-family);
+  letter-spacing: normal;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 35%);
+}
+
+.hero p {
+  max-width: 1200px;
+  margin: var(--spacing-small) auto 0;
+  width: 100%;
+  color: #fff;
+  font: var(--type-headline-2-strong-font);
+}
+
+@media (min-width: 900px) {
+  .hero-container .hero-wrapper {
+    padding: 0 32px;
+  }
+
+  .hero {
+    padding: 48px;
+  }
+
+  .hero h1 {
+    font-size: 5.6rem;
+  }
+}
