@@ -1,0 +1,101 @@
+[
+  {
+    "asset": "sam-burin-commerce.jpg",
+    "manufacturer": "SAM Outillage",
+    "source_image": "https://www.sam-outillage.fr/data/images/jpg500/3-%2E%2E%2E-A_01.jpg",
+    "source_page": "https://www.sam-outillage.fr/outil-burins-a-profil-constant-3901.htm",
+    "representative": false,
+    "kit_composite": false,
+    "sha256": "3d0357f7d276b0348159cac517e4d033ce5c1c1df3588a1ec2416acf35ed645e"
+  },
+  {
+    "asset": "thermador-mural-commerce.jpg",
+    "manufacturer": "THERMADOR",
+    "source_image": "https://www.thermador.fr/media/mf_webp/jpg/media/catalog/product/cache/cfd6f2a82c0e760aa6e5d659cc0403ad/b/m/bmelsk-bouteille-de-melange-face.webp",
+    "source_page": "https://www.thermador.fr/fr/bmel-bouteille-de-melange-acier-pose-murale-8-piquages.html",
+    "representative": false,
+    "kit_composite": false,
+    "sha256": "47084b9f47e9d1f0ac1352b703c61fd433256473837e9f2da24de3671ca3d23b"
+  },
+  {
+    "asset": "thermador-sol-commerce.jpg",
+    "manufacturer": "THERMADOR",
+    "source_image": "https://www.thermador.fr/media/mf_webp/jpg/media/catalog/product/cache/cfd6f2a82c0e760aa6e5d659cc0403ad/b/m/bmel-sk-bouteille-de-melange-jaquette-skai-bleue-corps-acier.webp",
+    "source_page": "https://www.thermador.fr/fr/bmel-bouteille-de-melange-acier-pose-au-sol-8-piquages.html",
+    "representative": false,
+    "kit_composite": false,
+    "sha256": "19dddea0c048094f4be8e4833f4b8740da9fd97695a968dffc3301435bbefba2"
+  },
+  {
+    "asset": "stelrad-t22-commerce.jpg",
+    "manufacturer": "STELRAD",
+    "source_image": "https://www.stelrad.eu/wp-content/uploads/COMPACT-ALL-IN-T22-TV.jpg",
+    "source_page": "https://www.stelrad.eu/fr/radiateur/compact-all-in/",
+    "representative": false,
+    "kit_composite": false,
+    "sha256": "6b5e63d11ada050862e661726ecb1028d0daa6c7ce2323ec47936e219c52cf68"
+  },
+  {
+    "asset": "blaklader-gilet-representative-commerce.jpg",
+    "manufacturer": "Blaklader",
+    "source_image": "https://cdn.blaklader.com/7b5fad74-45f5-4551-91a3-be6a57a94388.jpg?w=1400",
+    "source_page": "https://www.blaklader.fr/fr/produit/30851905-gilet-haute-visibilite",
+    "representative": true,
+    "kit_composite": false,
+    "sha256": "98dfb32a48e3baf7c3ca213d111460c926571330bafdcc25ffab10be38aa75d0"
+  },
+  {
+    "asset": "thermador-bcross-representative-commerce.jpg",
+    "manufacturer": "THERMADOR",
+    "source_image": "https://www.thermador.fr/media/mf_webp/jpg/media/catalog/product/cache/cfd6f2a82c0e760aa6e5d659cc0403ad/b/c/bcrosss-bouteille-melange-equipee.webp",
+    "source_page": "https://www.thermador.fr/fr/b-cross-bouteille-de-melange-equipee.html",
+    "representative": true,
+    "kit_composite": false,
+    "sha256": "28c157868275e4d66ec12380c39ef377052121e9aeeb9c65f1ebb6477524fe32"
+  },
+  {
+    "asset": "thermador-purgeur-representative-commerce.jpg",
+    "manufacturer": "CALEFFI / THERMADOR",
+    "source_image": "https://www.thermador.fr/media/mf_webp/jpg/media/catalog/product/cache/cfd6f2a82c0e760aa6e5d659cc0403ad/p/r/pr2-purgeur-automatique-avec-clapet-r2.webp",
+    "source_page": "https://www.thermador.fr/fr/r2-purgeur-automatique-avec-ou-sans-clapet.html",
+    "representative": true,
+    "kit_composite": false,
+    "sha256": "8efef9a6e4c432d63e068efb03f26e317911c5213283b567784c8d6d62bbf91d"
+  },
+  {
+    "asset": "sam-burin-kit-representative-commerce.jpg",
+    "manufacturer": "SAM Outillage",
+    "source_image": "https://www.sam-outillage.fr/data/images/jpg500/3-%2E%2E%2E-A_01.jpg",
+    "source_page": "https://www.sam-outillage.fr/outil-burins-a-profil-constant-3901.htm",
+    "representative": true,
+    "kit_composite": true,
+    "sha256": "14c09b7b334d91764e71ccd98a23aeaabd24787639a4158ae0ea1931e5fcce32"
+  },
+  {
+    "asset": "stelrad-t11-representative-commerce.jpg",
+    "manufacturer": "STELRAD",
+    "source_image": "https://www.stelrad.eu/wp-content/uploads/COMPACT-ALL-IN-T11-TV.jpg",
+    "source_page": "https://www.stelrad.eu/fr/radiateur/compact-all-in/",
+    "representative": true,
+    "kit_composite": false,
+    "sha256": "d0464e322913104f2b76f4d3aa44c62b6f2839c505978338a847b2feb07082f2"
+  },
+  {
+    "asset": "stelrad-t22-representative-commerce.jpg",
+    "manufacturer": "STELRAD",
+    "source_image": "https://www.stelrad.eu/wp-content/uploads/COMPACT-ALL-IN-T22-TV.jpg",
+    "source_page": "https://www.stelrad.eu/fr/radiateur/compact-all-in/",
+    "representative": true,
+    "kit_composite": false,
+    "sha256": "e83afcdbc3bf1e2d09a2264fb7e4e84e36f3b1913f4b484fbe323cb83e7c7b18"
+  },
+  {
+    "asset": "stelrad-t33-representative-commerce.jpg",
+    "manufacturer": "STELRAD",
+    "source_image": "https://www.stelrad.eu/wp-content/uploads/COMPACT-ALL-IN-T33-TV.jpg",
+    "source_page": "https://www.stelrad.eu/fr/radiateur/compact-all-in/",
+    "representative": true,
+    "kit_composite": false,
+    "sha256": "5cfaf8ee94942cf6cdb7355c4b93a781d810e117a6796834bfb6dd8307487c8a"
+  }
+]
