@@ -61,7 +61,9 @@ import {
   SHIPPING_FORM_NAME,
   TERMS_AND_CONDITIONS_FORM_NAME,
 } from './constants.js';
-import { rootLink, CUSTOMER_PO_DETAILS_PATH, ORDER_DETAILS_PATH } from '../../scripts/commerce.js';
+import {
+  fetchPlaceholders, rootLink, CUSTOMER_PO_DETAILS_PATH, ORDER_DETAILS_PATH,
+} from '../../scripts/commerce.js';
 
 // Initializers
 import { isCompanyAddressBookEnabled } from '../../scripts/initializers/account.js';
@@ -107,8 +109,12 @@ export default async function decorate(block) {
     b2bRenderPoSuccess = renderPOSuccess;
   }
 
-  setMetaTags('Checkout');
-  document.title = 'Checkout';
+  // Localized page titles (placeholders/checkout.json, placeholders/global.json)
+  const labels = await fetchPlaceholders('placeholders/checkout.json');
+  const checkoutTitle = labels.Checkout?.title || 'Checkout';
+  const confirmationTitle = labels.Global?.OrderConfirmationTitle || 'Order Confirmation';
+  setMetaTags(checkoutTitle);
+  document.title = checkoutTitle;
 
   const cartData = events.lastPayload('cart/initialized');
   redirectToCartIfEmpty(cartData);
@@ -124,8 +130,8 @@ export default async function decorate(block) {
   const loaderRef = { current: null };
 
   events.on('order/placed', () => {
-    setMetaTags('Order Confirmation');
-    document.title = 'Order Confirmation';
+    setMetaTags(confirmationTitle);
+    document.title = confirmationTitle;
   });
 
   // Create the checkout layout using fragments
@@ -276,7 +282,7 @@ export default async function decorate(block) {
   ] = await Promise.all([
     renderMergedCartBanner($mergedCartBanner),
 
-    renderCheckoutHeader($heading, 'Checkout'),
+    renderCheckoutHeader($heading, checkoutTitle),
 
     renderServerError($serverError, $content),
 

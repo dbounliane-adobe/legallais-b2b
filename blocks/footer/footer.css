@@ -1,152 +1,226 @@
-footer {
-    background-color: var(--color-neutral-100);
-    font: var(--type-body-2-default-font);
-    letter-spacing: var(--type-body-2-default-letter-spacing);
-}
+/* Legallais footer — mobile first, desktop from 900px */
+/* stylelint-disable no-descending-specificity */
 
-footer .footer > div {
-    margin: auto;
-    max-width: 1200px;
-    padding: 40px 24px 24px;
-}
-
-footer .footer p {
-    margin: 0;
-}
-
-.storeview-switcher-button {
-    background: transparent;
-    padding-left: 0;
-}
-
-.storeview-modal-storeview-title {
-    margin-bottom: var(--spacing-xxbig);
-    padding-inline-start: var(--spacing-xbig);
-}
-
-.modal .close-button {
-    top: 40px !important;
-    right: 40px !important;
-}
-
-.storeview-single-store {
-    list-style-type: none;
-}
-
-.storeview-selection .storeview-multiple-stores {
-    list-style-image: url("../../icons/chevron-right.svg");
-    list-style-position: inside;
-}
-
-.storeview-selection > li {
-    margin-bottom: var(--spacing-small);
-}
-
-.storeview-multiple-stores > ul {
-    position: relative;
-    width: 100%;
-}
-
-.storeview-multiple-stores > ul > li {
-    list-style: none;
-    display: none;
-}
-
-.storeview-multiple-stores[aria-expanded="true"] {
-    list-style-image: url("../../icons/chevron-down.svg");
-}
-
-.storeview-multiple-stores[aria-expanded="true"] > ul {
-    padding-left: 0;
-}
-
-.storeview-multiple-stores[aria-expanded="true"] > ul > li {
-    display: block;
-    list-style-type: none;
-    margin-bottom: var(--spacing-small);
-}
-
-@media (min-width: 900px) {
-    footer .footer > div {
-        padding: 40px 32px 24px;
-    }
-}
-
-/* stylelint-disable no-duplicate-selectors, no-descending-specificity -- Legallais theme overrides are kept in their own section, after the template rules, so template upgrades stay easy to merge */
-
-/* ==========================================================================
-   Legallais theme: light grey footer, 14px anthracite links,
-   bold uppercase titles with the yellow triangle marker.
-   ========================================================================== */
-footer {
-  background-color: var(--footer-background);
-  color: var(--text-color);
-  font: var(--type-body-2-default-font);
+footer .footer {
+  font-family: var(--type-base-font-family);
   letter-spacing: normal;
+  color: var(--lg-black);
+  background: var(--lg-grey-bg);
 }
 
-footer .footer > div {
-  max-width: var(--content-max-width);
+footer .footer-inner {
+  padding: 0 1.6rem;
+}
+
+footer .footer-inner *,
+footer .footer-inner *::before,
+footer .footer-inner *::after {
   box-sizing: border-box;
 }
 
-footer .footer .default-content-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-small);
-  padding: var(--spacing-medium);
-  border-radius: var(--radius-small);
-  background-color: var(--legallais-border-light);
+footer .footer-main {
+  padding: 3.2rem 0;
 }
 
-footer .footer p {
-  color: var(--legallais-anthracite);
-  font: var(--type-body-2-default-font);
-  line-height: 2.8rem;
+footer .footer-main ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-footer .footer p:first-child {
+footer .footer-title {
   position: relative;
-  padding-left: var(--spacing-small);
-  color: var(--text-color);
-  font: var(--type-details-overline-font);
-  letter-spacing: normal;
+  margin: 0 0 1.6rem;
+  padding-left: 1.6rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.95rem;
   text-transform: uppercase;
 }
 
-footer .footer p:first-child::before {
-  content: '';
+footer .footer-title::before {
+  content: "";
   position: absolute;
-  top: 50%;
+  top: 0.35rem;
   left: 0;
-  border-top: 6px solid transparent;
-  border-bottom: 6px solid transparent;
-  border-left: 8px solid var(--legallais-yellow);
-  transform: translateY(-50%);
+  border-style: solid;
+  border-width: 0.6rem 0 0.6rem 0.7rem;
+  border-color: transparent transparent transparent var(--lg-yellow);
 }
 
-footer .footer a:any-link {
-  color: var(--legallais-anthracite);
-  font: var(--type-body-2-default-font);
-  line-height: 2.8rem;
+/* link columns */
+footer .footer-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4rem;
+  margin-bottom: 4rem;
+}
+
+footer .footer-links a {
+  display: block;
+  padding-left: 1.6rem;
+  font: 400 1.4rem/3.4rem var(--type-base-font-family);
+  color: #3c3c3c;
   text-decoration: none;
 }
 
-footer .footer a:hover {
-  color: var(--legallais-black);
+footer .footer-links a:hover {
+  color: #3c3c3c;
   text-decoration: underline;
 }
 
-.storeview-switcher-button {
-  color: var(--legallais-anthracite);
-  font: var(--type-body-2-strong-font);
+/* certification band */
+footer .footer-band-group {
+  margin-bottom: 3.2rem;
+}
+
+footer .footer-main .footer-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.6rem 4rem;
+  margin: 0 0 0 1.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+footer .footer-logos a {
+  display: block;
+}
+
+footer .footer-logos img {
+  display: block;
+  width: auto;
+  height: 8rem;
+  max-width: 12rem;
+  object-fit: contain;
+}
+
+/* bottom bar */
+footer .footer-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  padding: 1.6rem;
+  background: #ededed;
+}
+
+footer .footer-bottom-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6rem;
+}
+
+footer .footer-bottom-group .footer-title {
+  flex: 1 1 auto;
+}
+
+footer .footer-bottom .footer-title {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+footer .footer-bottom ul {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+footer .footer-bottom img {
+  display: block;
+  width: auto;
+  height: 3rem;
+}
+
+footer .footer-bottom-group:last-child img {
+  height: 1.8rem;
+}
+
+/* back to top */
+footer .footer-back-to-top {
+  position: fixed;
+  right: 0.8rem;
+  bottom: 6.4rem;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: rgb(109 109 109 / 90%);
+  color: var(--lg-white);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s;
+}
+
+footer .footer-back-to-top::before {
+  content: "";
+  width: 1.6rem;
+  height: 1.6rem;
+  background-color: currentcolor;
+  mask: url("../../icons/lg-caret-down.svg") center / contain no-repeat;
+  transform: rotate(180deg);
+}
+
+footer .footer-back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+footer .footer-back-to-top:hover {
+  background: rgb(61 61 61 / 95%);
+}
+
+@media (min-width: 600px) {
+  footer .footer-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 900px) {
-  footer .footer .default-content-wrapper {
-    flex-flow: row wrap;
+  footer .footer-inner {
+    padding: 0 3.2rem;
+  }
+
+  footer .footer-main {
+    padding: 3.2rem 0.8rem;
+  }
+
+  footer .footer-columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    margin-bottom: 1.6rem;
+  }
+
+  footer .footer-links a {
+    line-height: 2.8rem;
+  }
+
+  footer .footer-bottom-group:last-child img {
+    height: 3rem;
+  }
+
+  footer .footer-bottom {
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: var(--spacing-small) var(--spacing-medium);
+    padding: 1.6rem 2.4rem;
+  }
+
+  footer .footer-bottom-group {
+    justify-content: flex-start;
+    gap: 1.6rem;
+  }
+
+  footer .footer-bottom-group .footer-title {
+    flex: none;
   }
 }

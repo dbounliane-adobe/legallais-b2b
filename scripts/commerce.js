@@ -12,6 +12,8 @@ import {
   buildBlock,
   getMetadata,
   readBlockConfig,
+  toCamelCase,
+  toClassName,
 } from './aem.js';
 import initializeDropins from './initializers/index.js';
 
@@ -131,17 +133,20 @@ export const authPrivacyPolicyConsentSlot = {
       marginBottom: 'var(--spacing-medium)',
     });
 
+    // Localized via placeholders/global.json (Global.PrivacyConsent*), English fallback.
+    const labels = (await fetchPlaceholders()).Global || {};
+
     const link = document.createElement('a');
     link.href = PRIVACY_POLICY_PATH;
     link.target = '_blank';
-    link.textContent = 'Privacy Policy';
+    link.textContent = labels.PrivacyConsentLink || 'Privacy Policy';
     link.style.textDecoration = 'underline';
     link.style.textUnderlineOffset = '6px';
 
     wrapper.append(
-      'By creating an account, you acknowledge that you have read and agree to our ',
+      labels.PrivacyConsentBefore || 'By creating an account, you acknowledge that you have read and agree to our ',
       link,
-      ', which outlines how we collect, use, and protect your personal data.',
+      labels.PrivacyConsentAfter || ', which outlines how we collect, use, and protect your personal data.',
     );
 
     ctx.appendChild(wrapper);
@@ -483,7 +488,9 @@ export async function fetchPlaceholders(path) {
       // reducing CDN traffic for static localization assets past their max-age.
       const resourceFetchPromise = fetch(`${url}?sheet=data`, { cache: 'force-cache' }).then(async (response) => {
         if (response.ok) {
-          const data = await response.json();
+          const json = await response.json();
+          // EDS returns the requested sheet; the local preview returns the whole workbook.
+          const data = json[':type'] === 'multi-sheet' ? (json.data || {}) : json;
           // Cache the response
           window.placeholders[resourceCacheKey] = data;
           return data;
@@ -505,7 +512,9 @@ export async function fetchPlaceholders(path) {
 
     // path
     if (path) {
-      const pathUrl = rootPath.replace(/\/$/, `/${path}`);
+      // Local preview serves pages and sheets under /content/; DA / EDS serve them at the root.
+      const localPrefix = window.location.pathname.startsWith('/content/') ? '/content' : '';
+      const pathUrl = `${localPrefix}${rootPath.replace(/\/$/, `/${path}`)}`;
       promises.push(getOrCreateFetch(pathUrl, path));
     }
 
@@ -664,7 +673,9 @@ export async function commerceEndpointWithQueryParams(customHeaders = {}) {
 function getSkuFromUrl() {
   const path = window.location.pathname;
   const result = path.match(/\/products\/[\w|-]+\/([\w|-]+)$/);
-  return result?.[1];
+  // Product links are lowercased (getProductLink → sanitizeName) but the catalog matches SKUs
+  // case-sensitively (ADB376, not adb376).
+  return result?.[1]?.toUpperCase();
 }
 
 /**
@@ -728,7 +739,9 @@ export function getProductSku() {
   if (IS_DA || IS_EW) {
     return getMetadata('sku') || getDefaultSkuFromBlock();
   }
-  return getMetadata('sku') || getSkuFromUrl();
+  // Template page opened directly (e.g. /products/default or local preview): fall back to
+  // the authored defaultSku so the page renders a product instead of a 404.
+  return getMetadata('sku') || getSkuFromUrl() || getDefaultSkuFromBlock();
 }
 
 /**
@@ -923,6 +936,23 @@ export function decorateSections(main) {
     section.classList.add('section');
     section.dataset.sectionStatus = 'initialized';
     section.style.display = 'none';
+
+    // Section Metadata (Document Authoring): style -> classes, other keys -> data attributes
+    const sectionMeta = section.querySelector('div.section-metadata');
+    if (sectionMeta) {
+      const meta = readBlockConfig(sectionMeta);
+      Object.keys(meta).forEach((key) => {
+        if (key === 'style') {
+          meta.style.split(',').map((style) => toClassName(style.trim())).filter(Boolean)
+            .forEach((style) => section.classList.add(style));
+        } else {
+          section.dataset[toCamelCase(key)] = meta[key];
+        }
+      });
+      const metaWrapper = sectionMeta.parentElement;
+      sectionMeta.remove();
+      if (metaWrapper && !metaWrapper.children.length) metaWrapper.remove();
+    }
   });
 }
 
