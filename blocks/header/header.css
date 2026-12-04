@@ -1341,3 +1341,66 @@ header .nav-search-panel input:focus {
     top: calc(100% + 8px);
   }
 }
+
+/* Commerce "Catalog" menu: top categories with their subcategories */
+header nav .nav-sections .nav-drop .submenu-wrapper .nav-categories a.nav-category-link:any-link {
+  color: var(--text-color);
+  font: var(--type-body-1-strong-font);
+  text-decoration: none;
+}
+
+header nav .nav-sections .nav-drop .submenu-wrapper .nav-categories a.nav-subcategory-link:any-link {
+  color: var(--legallais-anthracite);
+  font: var(--type-body-2-default-font);
+  line-height: 2.8rem;
+  text-decoration: none;
+}
+
+header nav .nav-sections .nav-drop .submenu-wrapper .nav-categories a.nav-category-link:hover,
+header nav .nav-sections .nav-drop .submenu-wrapper .nav-categories a.nav-subcategory-link:hover {
+  color: var(--text-color);
+  text-decoration: underline;
+}
+
+header nav .nav-sections .nav-categories .nav-subcategories {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 899px) {
+  header nav .nav-sections .nav-drop.active .nav-categories .nav-subcategories {
+    display: block;
+    padding: var(--spacing-xxsmall) 0 0 var(--spacing-small);
+  }
+
+  header nav .nav-sections .nav-categories .nav-subcategories li {
+    padding: var(--spacing-xxsmall) 0;
+    border-bottom: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  header nav .nav-sections .nav-drop[aria-expanded='true'] ul.nav-categories {
+    flex-flow: row wrap;
+    align-items: flex-start;
+    gap: var(--spacing-medium) var(--spacing-xxbig);
+    width: min(var(--desktop-large-panel-width), 100%);
+    min-height: 0;
+    max-height: none;
+  }
+
+  header nav .nav-sections .nav-drop[aria-expanded='true'] .nav-categories ul.nav-subcategories {
+    display: block;
+    width: auto;
+    min-height: 0;
+    max-height: none;
+    margin: var(--spacing-xsmall) 0 0;
+    overflow: visible;
+  }
+
+  header nav .nav-sections .nav-drop .nav-categories .nav-category {
+    padding-top: var(--spacing-xsmall);
+    border-top: 3px solid var(--legallais-yellow);
+  }
+}

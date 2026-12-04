@@ -131,3 +131,21 @@ The header creates three main sections from the nav fragment:
 - `renderAuth.js` - Lazy auth module: exports `initSignIn` (desktop SignIn dropin) and `openAuthModal` (mobile AuthCombine modal). Only fetched on first user interaction with the auth button
 - `renderSellerAssistedBuyingBanner.js` - Banner component for seller assisted buying sessions with session management
 
+
+## Commerce categories in the navigation
+
+Authors put a list item with the text **Commerce Categories** in a nav submenu (e.g. under
+"Catalog"). The header replaces it at runtime with the Adobe Commerce category tree: the top
+categories under the configured root (`plugins.picker.rootCategory` in the site config, default
+`2`; a single store-root wrapper such as "Legallais - Pilote RFI (DEMO)" is skipped) and their
+first-level subcategories, ordered by Commerce position. Empty categories are included.
+
+- Links go to `/search?category=<urlPath>`; the `product-list-page` block lists that category
+  when it has no authored `urlPath`, and shows the category name as page title.
+- Data: one Catalog Service `categories` request (`scripts/commerce-categories.js`), cached
+  5 minutes in `sessionStorage` per store / catalog view / customer group.
+- If the request fails, the marker becomes a single "All Categories" link to `/search`.
+- Drop-in gap: no product-discovery container renders a category tree, and the `categories`
+  search facet hides empty categories (see `migration-work/dropin-mapping.md`).
+- Store configuration: no category has "Include in Menu" set today, so the menu does not filter
+  on the `show_in_menu` role.

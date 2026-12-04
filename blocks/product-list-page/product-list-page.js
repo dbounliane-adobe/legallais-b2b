@@ -18,6 +18,7 @@ import { events } from '@dropins/tools/event-bus.js';
 import { readBlockConfig } from '../../scripts/aem.js';
 import { fetchPlaceholders, getProductLink } from '../../scripts/commerce.js';
 import { getSearchStateFromUrl, applySearchStateToUrl } from './search-url.js';
+import { CATEGORY_URL_PARAM, findCategory } from '../../scripts/commerce-categories.js';
 
 // Initializers
 import '../../scripts/initializers/search.js';
@@ -28,6 +29,12 @@ export default async function decorate(block) {
 
   const config = readBlockConfig(block);
   const pageSize = parseInt(config.pagesize, 10) || 9;
+
+  // Generic category page: without an authored urlPath, the category comes from the URL
+  // (links of the Commerce "Catalog" menu: /search?category=<urlPath>).
+  const urlCategory = !config.urlpath
+    && new URL(window.location.href).searchParams.get(CATEGORY_URL_PARAM)?.trim();
+  if (urlCategory) config.urlpath = urlCategory;
 
   const fragment = document.createRange()
     .createContextualFragment(`
@@ -50,6 +57,19 @@ export default async function decorate(block) {
 
   block.innerHTML = '';
   block.appendChild(fragment);
+
+  if (urlCategory) {
+    block.classList.add('product-list-page--category');
+    // Category name as page title; reuses the tree the header already loaded (cached)
+    findCategory(urlCategory).then((category) => {
+      if (!category) return;
+      const title = document.createElement('h1');
+      title.className = 'search__title';
+      title.textContent = category.name;
+      if (!document.querySelector('main h1')) block.prepend(title);
+      document.title = category.name;
+    }).catch(() => {});
+  }
 
   // Add url path back to the block for enrichment, incase enrichment block is
   // executed after the plp block and block config is not available

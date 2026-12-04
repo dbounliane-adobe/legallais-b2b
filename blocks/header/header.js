@@ -14,6 +14,8 @@ import {
   CUSTOMER_LOGIN_PATH,
 } from '../../scripts/commerce.js';
 
+import { getCategoryTree, getCategoryLink, CATEGORY_PAGE_PATH } from '../../scripts/commerce-categories.js';
+
 import renderSellerAssistedBuyingBanner from './renderSellerAssistedBuyingBanner.js';
 
 // media query match that indicates mobile/tablet width
@@ -167,6 +169,65 @@ function setupSubmenu(navSection) {
   }
 }
 
+/** Nav item text that authors use where the Commerce categories go (case-insensitive). */
+const COMMERCE_CATEGORIES_MARKER = 'commerce categories';
+
+function createCategoryLink(category, className) {
+  const link = document.createElement('a');
+  link.href = getCategoryLink(category.urlPath);
+  link.className = className;
+  link.textContent = category.name;
+  return link;
+}
+
+/**
+ * Replaces the "Commerce Categories" item of a nav submenu with the Commerce category tree
+ * (top categories and their subcategories). Falls back to a link to the category/search page.
+ * @param {Element} navSections The nav sections element
+ */
+async function renderCommerceCategories(navSections) {
+  const markers = [...navSections.querySelectorAll('.submenu-wrapper li')]
+    .filter((li) => li.textContent.trim().toLowerCase() === COMMERCE_CATEGORIES_MARKER);
+  if (!markers.length) return;
+
+  let items;
+  try {
+    const tree = await getCategoryTree();
+    items = tree.map((category) => {
+      const li = document.createElement('li');
+      li.className = 'nav-category';
+      li.append(createCategoryLink(category, 'nav-category-link'));
+      if (category.children.length) {
+        const sub = document.createElement('ul');
+        sub.className = 'nav-subcategories';
+        category.children.forEach((child) => {
+          const subLi = document.createElement('li');
+          subLi.append(createCategoryLink(child, 'nav-subcategory-link'));
+          sub.append(subLi);
+        });
+        li.append(sub);
+      }
+      return li;
+    });
+  } catch (e) {
+    console.error('Could not load Commerce categories for the navigation', e);
+  }
+
+  if (!items?.length) {
+    const li = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = rootLink(CATEGORY_PAGE_PATH);
+    link.textContent = labels.Global?.AllCategories ?? 'All Categories';
+    li.append(link);
+    items = [li];
+  }
+
+  markers.forEach((marker, index) => {
+    marker.parentElement.classList.add('nav-categories');
+    marker.replaceWith(...(index === 0 ? items : items.map((item) => item.cloneNode(true))));
+  });
+}
+
 /**
  * loads and decorates the header, mainly the nav
  * @param {Element} block The header block element
@@ -232,6 +293,9 @@ export default async function decorate(block) {
           }
         });
       });
+
+    // Fill the Catalog menu from Commerce without delaying the rest of the header
+    renderCommerceCategories(navSections);
   }
 
   const navTools = nav.querySelector('.nav-tools');
