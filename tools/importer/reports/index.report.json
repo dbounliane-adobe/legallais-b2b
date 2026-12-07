@@ -1,0 +1,21 @@
+{
+  "status": "success",
+  "url": "https://www.legallais.com/",
+  "path": "index",
+  "timestamp": "2026-12-04T16:28:35.444Z",
+  "title": "Quincaillerie professionnelle Legallais, quincaillerie, agencement, outillage, visserie, équipements de protection pour professionnels",
+  "template": "home",
+  "blocks": [
+    "carousel-promo",
+    "product-recommendations",
+    "columns-image-text",
+    "cards-logos",
+    "cards-teaser",
+    "cards-teaser",
+    "widget"
+  ],
+  "fragments": [
+    "footer"
+  ],
+  "importScript": "de3124b066e7"
+}

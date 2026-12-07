@@ -3,7 +3,8 @@
     "legallais-b2b": {
       "previewOrg": "dbounliane-adobe",
       "previewSite": "legallais-b2b",
-      "contentHostUrl": "https://content.da.live/dbounliane-adobe/legallais-b2b/"
+      "contentHostUrl": "https://content.da.live/dbounliane-adobe/legallais-b2b/",
+      "botProtected": true
     }
   }
 }
