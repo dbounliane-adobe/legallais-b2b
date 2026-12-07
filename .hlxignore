@@ -12,6 +12,7 @@ build.mjs
 cypress/
 tools/picker/src/*
 tools/pdp-metadata/*
+tools/commerce-catalog/src/*
 plugins/experimentation/documentation/images/*
 sync-block-collection.sh
 tools/importer/*

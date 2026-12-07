@@ -33,6 +33,36 @@ npm run install:dropins
 
 This copies the built assets from `node_modules/@dropins` and the relevant `@adobe/*` packages into `scripts/__dropins__`, and applies the GraphQL fragment/operation overrides in `build.mjs`. Edge Delivery Services serves the copied files directly, so this step must complete before `npm start` will reflect the correct drop-in behavior.
 
+## Commerce Catalog authoring plugin
+
+The Experience Workspace library plugin is installed in `tools/commerce-catalog/`,
+including its prebuilt Spectrum Web Components bundle. No additional dependencies
+or build step are needed. The files are imported unchanged from
+[`markszulc/ew-ext-commerce` at `326688e7f2cf47e96b035a36600af8b9357ef125`](https://github.com/markszulc/ew-ext-commerce/tree/326688e7f2cf47e96b035a36600af8b9357ef125).
+Like the other imported authoring tools, they are excluded from the site's ESLint
+checks. The Spectrum bundle entry in `src/` is not served; follow the upstream
+build instructions when updating the bundle.
+
+After deploying the code, open
+[the site's DA configuration](https://da.live/config#/dbounliane-adobe/legallais-b2b/)
+and add these rows to the `library` tab, preserving any existing entries:
+
+| title | path | ref |
+| --- | --- | --- |
+| Commerce Catalog | `https://main--legallais-b2b--dbounliane-adobe.aem.live/tools/commerce-catalog/commerce-catalog.html` | |
+| Commerce Catalog (local) | `http://localhost:3000/tools/commerce-catalog/commerce-catalog.html` | local |
+
+Authors can then open **Library > Commerce Catalog** in a document. For local
+development, run `npm start` and open
+`https://da.live/edit?ref=local#/dbounliane-adobe/legallais-b2b/index`.
+The plugin reads the site's `config.json` for the Commerce endpoint and headers;
+connection overrides are available in its settings.
+
+The default insertion format is SKU text. Other built-in block formats require
+matching storefront blocks; define site-specific formats in a
+`commerce-templates` tab (`name` and `template` columns) as described in the
+[upstream documentation](https://github.com/markszulc/ew-ext-commerce#insert-formats-templates).
+
 ## Staying Up to Date
 
 Once you fork or clone this repo, the code is yours — you are not subscribed to updates.
