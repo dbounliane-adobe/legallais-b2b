@@ -6,17 +6,12 @@ import Pagination from '@dropins/storefront-product-discovery/containers/Paginat
 import { render as provider } from '@dropins/storefront-product-discovery/render.js';
 import { Button, Icon, provider as UI } from '@dropins/tools/components.js';
 import { search } from '@dropins/storefront-product-discovery/api.js';
-// Wishlist Dropin
-import { WishlistToggle } from '@dropins/storefront-wishlist/containers/WishlistToggle.js';
-import { render as wishlistRender } from '@dropins/storefront-wishlist/render.js';
-// Cart Dropin
-import * as cartApi from '@dropins/storefront-cart/api.js';
-import { tryRenderAemAssetsImage } from '@dropins/tools/lib/aem/assets.js';
 // Event Bus
 import { events } from '@dropins/tools/event-bus.js';
 // AEM
 import { readBlockConfig } from '../../scripts/aem.js';
 import { fetchPlaceholders, getProductLink } from '../../scripts/commerce.js';
+import createProductTileSlots from '../../scripts/product-tiles.js';
 import { getSearchStateFromUrl, applySearchStateToUrl } from './search-url.js';
 import { CATEGORY_URL_PARAM, findCategory } from '../../scripts/commerce-categories.js';
 
@@ -119,39 +114,6 @@ export default async function decorate(block) {
     });
   }
 
-  const requiresPdpConfiguration = (product) => product.typename === 'ComplexProductView'
-    || product.attributes?.some((attr) => attr.name === 'ac_giftcard');
-
-  const getAddToCartButton = (product) => {
-    const productName = product.name || product.sku;
-    const addToCartLabel = `${labels.Global?.AddProductToCart} ${productName}`;
-
-    if (requiresPdpConfiguration(product)) {
-      const button = document.createElement('div');
-      UI.render(Button, {
-        'aria-label': addToCartLabel,
-        children: labels.Global?.AddProductToCart,
-        icon: Icon({ source: 'Cart' }),
-        href: getProductLink(product.urlKey, product.sku),
-        variant: 'primary',
-      })(button);
-      return button;
-    }
-    const button = document.createElement('div');
-    UI.render(Button, {
-      'aria-label': addToCartLabel,
-      children: labels.Global?.AddProductToCart,
-      icon: Icon({ source: 'Cart' }),
-      onClick: () => cartApi.addProductsToCart([{
-        sku: product.sku,
-        quantity: 1,
-      }]),
-      variant: 'primary',
-      disabled: !product.inStock,
-    })(button);
-    return button;
-  };
-
   await Promise.all([
     // Sort By
     provider.render(SortBy, {})($productSort),
@@ -182,59 +144,10 @@ export default async function decorate(block) {
     // Product List
     provider.render(SearchResults, {
       routeProduct: (product) => getProductLink(product.urlKey, product.sku),
-      slots: {
-        ProductImage: (ctx) => {
-          const {
-            product,
-            defaultImageProps,
-          } = ctx;
-          const anchorWrapper = document.createElement('a');
-          anchorWrapper.href = getProductLink(product.urlKey, product.sku);
-          anchorWrapper.setAttribute('aria-label', product.name || product.sku);
-
-          tryRenderAemAssetsImage(ctx, {
-            alias: product.sku,
-            imageProps: defaultImageProps,
-            wrapper: anchorWrapper,
-            params: {
-              width: defaultImageProps.width,
-              height: defaultImageProps.height,
-            },
-          });
-        },
-        ProductActions: async (ctx) => {
-          const actionsWrapper = document.createElement('div');
-          actionsWrapper.className = 'product-discovery-product-actions';
-          // Add to Cart Button
-          const addToCartBtn = getAddToCartButton(ctx.product);
-          addToCartBtn.className = 'product-discovery-product-actions__add-to-cart';
-          // Wishlist Button
-          const $wishlistToggle = document.createElement('div');
-          $wishlistToggle.classList.add('product-discovery-product-actions__wishlist-toggle');
-          wishlistRender.render(WishlistToggle, {
-            product: ctx.product,
-            variant: 'tertiary',
-          })($wishlistToggle);
-          actionsWrapper.appendChild(addToCartBtn);
-          actionsWrapper.appendChild($wishlistToggle);
-
-          // Conditionally load and render Requisition List Button
-          try {
-            const { initializeRequisitionList } = await import('./requisition-list.js');
-
-            const $reqListContainer = await initializeRequisitionList({
-              product: ctx.product,
-              labels,
-            });
-
-            actionsWrapper.appendChild($reqListContainer);
-          } catch (error) {
-            console.warn('Requisition list module not available:', error);
-          }
-
-          ctx.replaceWith(actionsWrapper);
-        },
-      },
+      slots: createProductTileSlots({
+        labels,
+        loadRequisitionList: () => import('./requisition-list.js'),
+      }),
     })($productList),
   ]);
 
