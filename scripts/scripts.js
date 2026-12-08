@@ -22,6 +22,7 @@ import {
   decorateSections,
   IS_DA,
 } from './commerce.js';
+import { initPriceVisibility } from './price-visibility.js';
 
 /*
  * Trusted Types default policy.
@@ -212,6 +213,7 @@ async function loadEager(doc) {
   if (main) {
     try {
       await initializeCommerce();
+      initPriceVisibility();
       decorateMain(main);
       applyTemplates(doc);
       await loadCommerceEager();

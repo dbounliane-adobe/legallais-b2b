@@ -41,6 +41,7 @@ import {
   initializeRequisitionListForProduct,
   createRequisitionListRenderer,
 } from './requisition-list.js';
+import { createLoginPrompt } from '../../scripts/price-visibility.js';
 
 // Function to update the Add to Cart button text and its accessible name
 function updateAddToCartButtonText(addToCartInstance, inCart, labels, productName) {
@@ -130,6 +131,8 @@ export default async function decorate(block) {
   const $gallery = fragment.querySelector('.product-details__gallery');
   const $header = fragment.querySelector('.product-details__header');
   const $price = fragment.querySelector('.product-details__price');
+  // Guests: login prompt instead of the price (display only, scripts/price-visibility.js)
+  $price.insertAdjacentElement('afterend', createLoginPrompt());
   const $galleryMobile = fragment.querySelector('.product-details__right-column .product-details__gallery');
   const $shortDescription = fragment.querySelector('.product-details__short-description');
   const $options = fragment.querySelector('.product-details__options');

@@ -109,3 +109,23 @@
     grid-auto-flow: column;
   }
 }
+
+/* guests: no amounts (prices hidden), login invitation instead */
+.gift-tiers .gift-tiers-login {
+  display: none;
+  margin: 0 0 var(--spacing-small);
+  font: var(--type-body-1-strong-font);
+}
+
+.gift-tiers .gift-tiers-login a {
+  color: var(--lg-black);
+  text-decoration: underline;
+}
+
+.commerce-guest .gift-tiers .gift-tiers-login {
+  display: block;
+}
+
+.commerce-guest .gift-tiers :is(.gift-tiers-message, .gift-tiers-bar) {
+  display: none;
+}

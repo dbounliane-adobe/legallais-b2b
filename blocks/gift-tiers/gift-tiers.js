@@ -2,6 +2,8 @@
 import { events } from '@dropins/tools/event-bus.js';
 import { getConfigValue } from '@dropins/tools/lib/aem/configs.js';
 
+import { rootLink, CUSTOMER_LOGIN_PATH } from '../../scripts/commerce.js';
+
 // Initializers
 import '../../scripts/initializers/cart.js';
 
@@ -122,7 +124,15 @@ export default function decorate(block) {
     };
   });
 
-  block.append(message, bar, list);
+  // Guests don't see prices (scripts/price-visibility.js): invite them to log in instead
+  const login = document.createElement('p');
+  login.className = 'gift-tiers-login';
+  const loginLink = document.createElement('a');
+  loginLink.href = rootLink(CUSTOMER_LOGIN_PATH);
+  loginLink.textContent = 'Connectez-vous';
+  login.append(loginLink, ' pour suivre votre progression et profiter de l\'opération cadeau.');
+
+  block.append(login, message, bar, list);
 
   const render = (cart) => {
     const price = cart?.subtotal?.[base] || cart?.subtotal?.excludingTax;

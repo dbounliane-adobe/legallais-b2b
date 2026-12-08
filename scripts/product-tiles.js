@@ -10,6 +10,7 @@ import * as cartApi from '@dropins/storefront-cart/api.js';
 import { WishlistToggle } from '@dropins/storefront-wishlist/containers/WishlistToggle.js';
 import { render as wishlistRender } from '@dropins/storefront-wishlist/render.js';
 import { getProductLink } from './commerce.js';
+import { createLoginPrompt } from './price-visibility.js';
 
 const requiresPdpConfiguration = (product) => product.typename === 'ComplexProductView'
   || product.attributes?.some((attr) => attr.name === 'ac_giftcard');
@@ -45,7 +46,7 @@ function getAddToCartButton(product, labels) {
 }
 
 /**
- * Builds the ProductImage and ProductActions slots of SearchResults.
+ * Builds the ProductPrice, ProductImage and ProductActions slots of SearchResults.
  * @param {object} options
  * @param {object} options.labels placeholders (fetchPlaceholders())
  * @param {() => Promise<{ initializeRequisitionList: Function }>} [options.loadRequisitionList]
@@ -56,6 +57,11 @@ function getAddToCartButton(product, labels) {
  */
 export default function createProductTileSlots({ labels, loadRequisitionList, onImage } = {}) {
   return {
+    // Guests see "Prix pro : connectez-vous" instead of the price (native price kept, hidden by
+    // CSS for guests only; see scripts/price-visibility.js)
+    ProductPrice: (ctx) => {
+      ctx.appendChild(createLoginPrompt());
+    },
     ProductImage: (ctx) => {
       const { product, defaultImageProps } = ctx;
       const anchorWrapper = document.createElement('a');

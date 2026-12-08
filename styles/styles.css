@@ -1171,3 +1171,30 @@ body.my-account main > .section.commerce-page > .section-metadata,
 body.my-account main > .section.commerce-page > div:empty {
   display: none;
 }
+
+/* ======================================================================
+ * Price visibility for guests (display only — prices stay readable in the
+ * public Catalog Service API; see scripts/price-visibility.js)
+ * ==================================================================== */
+.price-login-prompt {
+  display: none;
+}
+
+.commerce-guest .price-login-prompt {
+  display: inline-block;
+  color: var(--lg-black);
+  font: normal normal 700 1.4rem/2rem var(--type-base-font-family);
+  text-decoration: underline;
+}
+
+.commerce-guest .price-login-prompt:hover {
+  color: var(--lg-black);
+  text-decoration: none;
+}
+
+.commerce-guest :is(.dropin-price, .dropin-price-range, .pdp-price, .pdp-price-range, .pdp-price-tiers),
+.commerce-guest :is(.product-discovery-product-actions__add-to-cart, .product-discovery-product-actions .requisition-list-names),
+.commerce-guest :is(.product-details__quantity, .product-details__buttons__add-to-cart, .product-details__buttons__add-to-req-list),
+.commerce-guest :is(.product-details__variants-grid-actions, .product-details__grid-ordering .dropin-incrementer) {
+  display: none;
+}
