@@ -41,7 +41,11 @@ import {
   initializeRequisitionListForProduct,
   createRequisitionListRenderer,
 } from './requisition-list.js';
-import { createLoginPrompt } from '../../scripts/price-visibility.js';
+import {
+  createLoginButton,
+  createProNotice,
+  isPromoPdpProduct,
+} from '../../scripts/price-visibility.js';
 
 // Function to update the Add to Cart button text and its accessible name
 function updateAddToCartButtonText(addToCartInstance, inCart, labels, productName) {
@@ -131,8 +135,9 @@ export default async function decorate(block) {
   const $gallery = fragment.querySelector('.product-details__gallery');
   const $header = fragment.querySelector('.product-details__header');
   const $price = fragment.querySelector('.product-details__price');
-  // Guests: login prompt instead of the price (display only, scripts/price-visibility.js)
-  $price.insertAdjacentElement('afterend', createLoginPrompt());
+  // Guests, non-promo products: notice + login button instead of price and add to cart
+  // (display only, scripts/price-visibility.js)
+  $price.after(createProNotice(), createLoginButton());
   const $galleryMobile = fragment.querySelector('.product-details__right-column .product-details__gallery');
   const $shortDescription = fragment.querySelector('.product-details__short-description');
   const $options = fragment.querySelector('.product-details__options');
@@ -505,6 +510,8 @@ export default async function decorate(block) {
 
   // Lifecycle Events
   events.on('pdp/data', (data) => {
+    // promo products keep their price and add to cart for guests (scripts/price-visibility.js)
+    block.classList.toggle('product-details--promo', isPromoPdpProduct(data));
     isOutOfStock = data?.inStock === false;
     addToCart.setProps((prev) => ({ ...prev, disabled: isOutOfStock }));
     updateAddToCartButtonText(addToCart, isUpdateMode, labels, getProductName());

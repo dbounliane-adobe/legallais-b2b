@@ -1173,28 +1173,205 @@ body.my-account main > .section.commerce-page > div:empty {
 }
 
 /* ======================================================================
- * Price visibility for guests (display only — prices stay readable in the
- * public Catalog Service API; see scripts/price-visibility.js)
+ * Price visibility for guests — Legallais rule: only promo prices are
+ * public (display only — prices stay readable in the public Catalog
+ * Service API; see scripts/price-visibility.js)
  * ==================================================================== */
-.price-login-prompt {
+.pro-price-notice,
+.pro-login-button {
   display: none;
 }
 
-.commerce-guest .price-login-prompt {
-  display: inline-block;
+.commerce-guest .pro-price-notice {
+  display: block;
+  margin: 0;
   color: var(--lg-black);
-  font: normal normal 700 1.4rem/2rem var(--type-base-font-family);
-  text-decoration: underline;
+  font: var(--type-body-1-default-font);
+  text-align: center;
 }
 
-.commerce-guest .price-login-prompt:hover {
+.commerce-guest .pro-login-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 4.8rem;
+  padding: 0.8rem 1.6rem;
+  border-radius: var(--lg-radius);
+  background-color: var(--lg-yellow);
+  color: var(--lg-black);
+  font: normal normal 700 1.8rem/2.4rem var(--type-base-font-family);
+  text-decoration: none;
+}
+
+.commerce-guest .pro-login-button::before,
+.commerce-guest .pro-login-button::after {
+  content: "";
+  flex: none;
+  background-color: currentcolor;
+}
+
+.commerce-guest .pro-login-button::before {
+  width: 2.4rem;
+  height: 2.4rem;
+  mask: url("../icons/lg-user-connected.svg") center / contain no-repeat;
+}
+
+.commerce-guest .pro-login-button::after {
+  width: 1.4rem;
+  height: 1.4rem;
+  mask: url("../icons/lg-caret-right.svg") center / contain no-repeat;
+}
+
+.commerce-guest .pro-login-button:hover {
+  background-color: #f5d000;
   color: var(--lg-black);
   text-decoration: none;
 }
 
-.commerce-guest :is(.dropin-price, .dropin-price-range, .pdp-price, .pdp-price-range, .pdp-price-tiers),
-.commerce-guest :is(.product-discovery-product-actions__add-to-cart, .product-discovery-product-actions .requisition-list-names),
-.commerce-guest :is(.product-details__quantity, .product-details__buttons__add-to-cart, .product-details__buttons__add-to-req-list),
-.commerce-guest :is(.product-details__variants-grid-actions, .product-details__grid-ordering .dropin-incrementer) {
+/* guests: prices hidden, except on promo tiles and promo product pages */
+.commerce-guest :is(.dropin-price, .dropin-price-range):not(.dropin-product-item-card:has(.product-tile-promo-label) *, .product-details--promo *),
+.commerce-guest .product-details:not(.product-details--promo) :is(.pdp-price, .pdp-price-range, .pdp-price-tiers),
+.commerce-guest .dropin-product-item-card:not(:has(.product-tile-promo-label)) .product-discovery-product-actions__add-to-cart,
+.commerce-guest .product-details:not(.product-details--promo) :is(.product-details__quantity, .product-details__buttons__add-to-cart),
+.commerce-guest .product-details:not(.product-details--promo) :is(.product-details__variants-grid-actions, .product-details__grid-ordering .dropin-incrementer),
+.commerce-guest :is(.product-discovery-product-actions .requisition-list-names, .product-details__buttons__add-to-req-list),
+.commerce-guest .product-details--promo :is(.pro-price-notice, .pro-login-button) {
   display: none;
+}
+
+/* ======================================================================
+ * Legallais product tile (product list page, product carousel)
+ * ==================================================================== */
+:is(.product-list-page, .product-carousel) .dropin-product-item-card {
+  position: relative;
+  border-color: var(--lg-border);
+  border-radius: var(--lg-radius);
+  background-color: var(--lg-white);
+}
+
+:is(.product-list-page, .product-carousel) .product-tile-ribbon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 0.2rem 2.4rem 0.2rem 0.8rem;
+  border-top-left-radius: var(--lg-radius);
+  background-color: var(--legallais-red);
+  color: var(--lg-white);
+  font: normal normal 700 1.4rem/2rem var(--type-base-font-family);
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1.6rem) 100%, 0 100%);
+}
+
+:is(.product-list-page, .product-carousel) .product-tile-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-xsmall);
+  margin-bottom: var(--spacing-xsmall);
+}
+
+:is(.product-list-page, .product-carousel) .product-tile-brand {
+  padding: 0.2rem 0.8rem;
+  border: 1px solid var(--lg-border);
+  border-radius: 0.4rem;
+  color: var(--lg-black);
+  font: var(--type-body-2-default-font);
+}
+
+:is(.product-list-page, .product-carousel) .product-tile-reference {
+  color: var(--lg-black);
+  font: var(--type-body-2-default-font);
+}
+
+:is(.product-list-page, .product-carousel) .dropin-product-item-card__title,
+:is(.product-list-page, .product-carousel) .dropin-product-item-card__title a {
+  color: var(--lg-black);
+  font: normal normal 700 1.6rem/2.4rem var(--type-base-font-family);
+  text-decoration: none;
+}
+
+:is(.product-list-page, .product-carousel) .dropin-product-item-card__title a:hover {
+  text-decoration: underline;
+}
+
+:is(.product-list-page, .product-carousel) .dropin-product-item-card__price:not([data-slot]) {
+  padding-top: var(--spacing-small);
+  border-top: 2px dotted var(--lg-border);
+}
+
+:is(.product-list-page, .product-carousel) .product-discovery-product-actions {
+  align-items: center;
+}
+
+:is(.product-list-page, .product-carousel) .pro-login-button {
+  flex: 1 1 auto;
+  min-height: 4.4rem;
+  font-size: 1.6rem;
+  white-space: nowrap;
+}
+
+:is(.product-list-page, .product-carousel) .product-tile-promo-label {
+  display: inline-block;
+  margin-right: var(--spacing-xsmall);
+  color: var(--legallais-red);
+  font: var(--type-details-caption-1-font);
+}
+
+:is(.product-list-page, .product-carousel) .dropin-product-item-card:has(.product-tile-promo-label) .dropin-price {
+  color: var(--legallais-red);
+}
+
+/* regular price shown after the promo price: grey, struck through */
+:is(.product-list-page, .product-carousel) .dropin-product-item-card:has(.product-tile-promo-label) .special-price-crossed :is(.dropin-price, span) {
+  color: var(--legallais-grey-muted);
+  font-weight: 400;
+  text-decoration: line-through;
+}
+
+:is(.product-list-page, .product-carousel) .product-tile-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small);
+  width: 100%;
+}
+
+:is(.product-list-page, .product-carousel) .product-tile-stock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding-top: var(--spacing-small);
+  border-top: 2px dotted var(--lg-border);
+  font: normal normal 700 1.4rem/2rem var(--type-base-font-family);
+}
+
+:is(.product-list-page, .product-carousel) .product-tile-stock::before {
+  content: "";
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background-color: currentcolor;
+}
+
+:is(.product-list-page, .product-carousel) .product-tile-stock.is-in-stock {
+  color: var(--legallais-green);
+}
+
+:is(.product-list-page, .product-carousel) .product-tile-stock.is-out-of-stock {
+  color: #f6921e;
+}
+
+/* product page: notice + login button under the price */
+.commerce-guest .product-details .pro-price-notice {
+  margin: var(--spacing-small) 0;
+  text-align: left;
+}
+
+.commerce-guest .product-details .pro-login-button {
+  max-width: 36rem;
 }
