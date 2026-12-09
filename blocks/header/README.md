@@ -142,10 +142,22 @@ first-level subcategories, ordered by Commerce position. Empty categories are in
 
 - Links go to `/search?category=<urlPath>`; the `product-list-page` block lists that category
   when it has no authored `urlPath`, and shows the category name as page title.
-- Data: one Catalog Service `categories` request (`scripts/commerce-categories.js`), cached
-  5 minutes in `sessionStorage` per store / catalog view / customer group.
+- Data (`scripts/commerce-categories.js`): one Catalog Service `categoryTree` request for all
+  levels, which honours the B2B company's catalog view (`AC-View-Id`, sent by the
+  company-switcher initializer for logged-in company buyers): buyers only see their company's
+  categories, guests the public catalog. The menu root's slug is resolved once per session from
+  `plugins.picker.rootCategory` (`categories` query, structure only). Guests: tree cached 5
+  minutes in `sessionStorage`; logged-in buyers: not cached, and the request waits for the
+  company context so the catalog view headers are applied.
 - If the request fails, the marker becomes a single "All Categories" link to `/search`.
 - Drop-in gap: no product-discovery container renders a category tree, and the `categories`
   search facet hides empty categories (see `migration-work/dropin-mapping.md`).
 - Store configuration: no category has "Include in Menu" set today, so the menu does not filter
   on the `show_in_menu` role.
+
+### Catalog views and `AC-Scope-Locale`
+
+With a catalog view, Catalog Service search also requires `AC-Scope-Locale`. Set the site config
+key `commerce-catalog-view-locale` (e.g. `"fr-FR"`, the locale of the company catalog views in
+Commerce) in `config.json`; `scripts/initializers/company-switcher.js` then sends it, **only**
+with `AC-View-Id` (sent without a view, it empties `categoryTree` for guests).

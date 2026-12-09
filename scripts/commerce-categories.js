@@ -1,11 +1,23 @@
 /**
- * Commerce category tree for navigation.
+ * Commerce category tree for navigation, filtered by the shopper's catalog access.
  *
- * Gap (see migration-work/dropin-mapping.md): no product-discovery container renders a
- * category tree, and the search `categories` facet hides empty categories. The tree is
- * loaded with ONE Catalog Service request for all levels and cached for a few minutes in
- * sessionStorage, keyed by the Catalog Service headers (store, catalog view, customer group).
+ * A B2B company's access is its catalog view: for an authenticated company buyer, the
+ * company-switcher initializer sends `AC-View-Id` (+ access token) on every Catalog Service
+ * request. `categoryTree` honours that view (only the view's categories come back), whereas
+ * `categories(ids)` ignores it (checked 2026-12-09) — so the menu tree uses `categoryTree`.
+ *
+ * Requests:
+ * - once per session: the menu root's slug (`categories(ids)`, structure only, view-agnostic,
+ *   because the configured root `plugins.picker.rootCategory` is an id and `categoryTree` takes
+ *   slugs);
+ * - per page view: one `categoryTree` request for all menu levels. Guests: cached 5 min in
+ *   sessionStorage. Logged-in buyers: not cached (the catalog view headers are applied
+ *   asynchronously, so a cache key computed up front could mix two catalogs).
+ *
+ * Gap (see migration-work/dropin-mapping.md): no product-discovery container renders a category
+ * tree, and the search `categories` facet hides empty categories.
  */
+import { getCookie } from '@dropins/tools/lib.js';
 import { getConfigValue } from '@dropins/tools/lib/aem/configs.js';
 import { CS_FETCH_GRAPHQL, rootLink } from './commerce.js';
 
@@ -13,108 +25,166 @@ import { CS_FETCH_GRAPHQL, rootLink } from './commerce.js';
 export const CATEGORY_PAGE_PATH = '/search';
 export const CATEGORY_URL_PARAM = 'category';
 
-const CACHE_PREFIX = 'commerce-category-tree';
+const TREE_CACHE_PREFIX = 'commerce-category-tree';
+const ROOT_CACHE_PREFIX = 'commerce-category-root';
 const CACHE_TTL_MS = 5 * 60 * 1000;
-// root (level 1), store root wrapper, top categories, their subcategories
-const TREE_DEPTH = 3;
+const ROOT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
-const CATEGORY_TREE_QUERY = `
-  query CATEGORY_TREE($ids: [String!], $depth: Int!) {
-    categories(ids: $ids, subtree: { startLevel: 1, depth: $depth }) {
+const ROOT_QUERY = `
+  query CATEGORY_MENU_ROOT($ids: [String!]) {
+    categories(ids: $ids, subtree: { startLevel: 1, depth: 3 }) {
       id
-      name
       urlPath
-      level
       parentId
       position
-      roles
+    }
+  }
+`;
+
+const TREE_QUERY = `
+  query CATEGORY_MENU_TREE($slugs: [String!], $depth: Int) {
+    categoryTree(slugs: $slugs, depth: $depth) {
+      slug
+      name
+      parentSlug
+      childrenSlugs
     }
   }
 `;
 
 let treePromise;
 
-function cacheKey(rootId) {
-  const { endpoint, fetchGraphQlHeaders } = CS_FETCH_GRAPHQL.getConfig();
-  const headers = Object.entries(fetchGraphQlHeaders || {})
-    .map(([k, v]) => [k.toLowerCase(), v])
-    .sort(([a], [b]) => a.localeCompare(b));
-  return `${CACHE_PREFIX}:${rootId}:${endpoint}:${JSON.stringify(headers)}`;
+const isLoggedIn = () => Boolean(getCookie('auth_dropin_user_token'));
+
+function endpointBase() {
+  const { endpoint } = CS_FETCH_GRAPHQL.getConfig();
+  try {
+    const url = new URL(endpoint);
+    return `${url.origin}${url.pathname}`;
+  } catch (e) {
+    return String(endpoint);
+  }
 }
 
-function readCache(key) {
+function readCache(key, ttl) {
   try {
     const cached = JSON.parse(sessionStorage.getItem(key));
-    if (cached && Date.now() - cached.time < CACHE_TTL_MS) return cached.categories;
+    if (cached && Date.now() - cached.time < ttl) return cached.value;
   } catch (e) {
     // ignore unavailable or corrupted storage
   }
   return null;
 }
 
-function writeCache(key, categories) {
+function writeCache(key, value) {
   try {
-    sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), categories }));
+    sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), value }));
   } catch (e) {
     // ignore quota / private mode errors
   }
 }
 
-const isActive = (category) => !category.roles || category.roles.includes('active');
-const byPosition = (a, b) => (a.position ?? 0) - (b.position ?? 0)
-  || a.name.localeCompare(b.name);
+async function query(gql, variables) {
+  const { data, errors } = await CS_FETCH_GRAPHQL.fetchGraphQl(gql, { method: 'GET', variables });
+  if (errors?.length) throw new Error(errors[0].message);
+  return data;
+}
 
 /**
- * Builds the menu tree: top categories (children of the configured root, skipping a single
- * store-root wrapper such as "Legallais - Pilote RFI (DEMO)") with their subcategories.
+ * Finds where the menu starts below the configured root: skips an empty-slug root
+ * (e.g. "Default Category") and a single store-root wrapper (e.g. "Legallais - Pilote RFI").
+ * @returns {Promise<{ parentSlug?: string, topSlugs?: string[] }>}
+ *   parentSlug: the menu lists its children; topSlugs: the menu lists these categories.
  */
-function buildTree(categories, rootId) {
-  const nodes = new Map(categories.filter(isActive).map((c) => [c.id, { ...c, children: [] }]));
-  nodes.forEach((node) => nodes.get(node.parentId)?.children.push(node));
-  nodes.forEach((node) => node.children.sort(byPosition));
+async function resolveMenuRoot(rootId) {
+  const key = `${ROOT_CACHE_PREFIX}:${rootId}:${endpointBase()}`;
+  const cached = readCache(key, ROOT_CACHE_TTL_MS);
+  if (cached) return cached;
 
-  let top = nodes.get(rootId)?.children || [];
-  while (top.length === 1 && top[0].children.length) top = top[0].children;
+  const data = await query(ROOT_QUERY, { ids: [rootId] });
+  const categories = data?.categories || [];
+  const childrenOf = (id) => categories
+    .filter((c) => c.parentId === id)
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
-  return top.map(({
-    id, name, urlPath, children,
-  }) => ({
-    id,
-    name,
-    urlPath,
-    children: children.map((child) => ({ id: child.id, name: child.name, urlPath: child.urlPath })),
+  let node = categories.find((c) => c.id === rootId);
+  let result = { topSlugs: [] };
+  while (node) {
+    const kids = childrenOf(node.id);
+    const wrapper = kids.length === 1 && (!node.urlPath || childrenOf(kids[0].id).length);
+    if (wrapper) {
+      [node] = kids;
+    } else {
+      result = node.urlPath
+        ? { parentSlug: node.urlPath }
+        : { topSlugs: kids.map((k) => k.urlPath).filter(Boolean) };
+      break;
+    }
+  }
+  writeCache(key, result);
+  return result;
+}
+
+/** Orders slugs like `order` (Commerce position order) and keeps only returned categories. */
+const pick = (order, bySlug) => (order || []).map((slug) => bySlug.get(slug)).filter(Boolean);
+
+async function fetchTree(rootId) {
+  const root = await resolveMenuRoot(rootId);
+  const slugs = root.parentSlug ? [root.parentSlug] : root.topSlugs;
+  if (!slugs.length) return [];
+
+  const data = await query(TREE_QUERY, { slugs, depth: root.parentSlug ? 3 : 2 });
+  const bySlug = new Map((data?.categoryTree || []).map((c) => [c.slug, c]));
+  // the view may exclude the menu root itself: then the shopper has no category to browse
+  const top = root.parentSlug ? pick(bySlug.get(root.parentSlug)?.childrenSlugs, bySlug)
+    : pick(slugs, bySlug);
+
+  return top.map((category) => ({
+    id: category.slug,
+    name: category.name,
+    urlPath: category.slug,
+    children: pick(category.childrenSlugs, bySlug)
+      .map((child) => ({ id: child.slug, name: child.name, urlPath: child.slug })),
   }));
 }
 
-async function fetchCategories(rootId) {
-  const key = cacheKey(rootId);
-  const cached = readCache(key);
-  if (cached) return cached;
+/** Guest cache key: Catalog Service headers (store, customer group) + endpoint. */
+function guestCacheKey(rootId) {
+  const { fetchGraphQlHeaders } = CS_FETCH_GRAPHQL.getConfig();
+  const headers = Object.entries(fetchGraphQlHeaders || {})
+    .map(([k, v]) => [k.toLowerCase(), v])
+    .sort(([a], [b]) => a.localeCompare(b));
+  return `${TREE_CACHE_PREFIX}:${rootId}:${endpointBase()}:${JSON.stringify(headers)}`;
+}
 
-  const { data, errors } = await CS_FETCH_GRAPHQL.fetchGraphQl(CATEGORY_TREE_QUERY, {
-    method: 'GET',
-    variables: { ids: [rootId], depth: TREE_DEPTH },
-  });
-  if (errors?.length || !data?.categories) {
-    throw new Error(errors?.[0]?.message || 'No categories returned');
+async function loadTree(rootId) {
+  if (!isLoggedIn()) {
+    const key = guestCacheKey(rootId);
+    const cached = readCache(key, CACHE_TTL_MS);
+    if (cached) return cached;
+    const tree = await fetchTree(rootId);
+    writeCache(key, tree);
+    return tree;
   }
-  writeCache(key, data.categories);
-  return data.categories;
+  // Buyers: wait until the company's catalog view headers are applied (same initializer
+  // the header loads for the company switcher), so the tree is the company's catalog.
+  if (getConfigValue('commerce-companies-enabled') === true) {
+    await import('./initializers/company-switcher.js');
+  }
+  return fetchTree(rootId);
 }
 
 /**
- * Returns the menu category tree (cached, one request per session window).
+ * Returns the menu category tree for the current shopper (catalog-view aware).
  * @returns {Promise<Array<{id, name, urlPath, children: Array<{id, name, urlPath}>}>>}
  */
 export function getCategoryTree() {
   if (!treePromise) {
     const rootId = String(getConfigValue('plugins.picker.rootCategory') || '2');
-    treePromise = fetchCategories(rootId)
-      .then((categories) => buildTree(categories, rootId))
-      .catch((e) => {
-        treePromise = undefined;
-        throw e;
-      });
+    treePromise = loadTree(rootId).catch((e) => {
+      treePromise = undefined;
+      throw e;
+    });
   }
   return treePromise;
 }

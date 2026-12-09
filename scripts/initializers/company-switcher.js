@@ -13,10 +13,31 @@ import { CORE_FETCH_GRAPHQL, CS_FETCH_GRAPHQL } from '../commerce.js';
 // them per request — FetchGraphQL snapshots headers before beforeHooks run.
 let resolveCatalogViewReady;
 const catalogViewReady = new Promise((resolve) => { resolveCatalogViewReady = resolve; });
+/**
+ * With a catalog view (AC-View-Id), Catalog Service search also requires AC-Scope-Locale
+ * ("Missing AC-Scope-Locale Header"). Without a view the header must NOT be sent: categoryTree
+ * then returns an empty tree for guests (checked 2026-12-09). The value comes from the site
+ * config key `commerce-catalog-view-locale` (the locale of the company catalog views, to be
+ * confirmed in Commerce); when it is not set, nothing is sent.
+ */
+function withCatalogViewLocale(headers) {
+  const result = Object.fromEntries(
+    Object.entries(headers).filter(([key]) => key.toLowerCase() !== 'ac-scope-locale'),
+  );
+  const hasView = Object.entries(result)
+    .some(([key, value]) => key.toLowerCase() === 'ac-view-id' && value);
+  const locale = getConfigValue('commerce-catalog-view-locale');
+  if (hasView && locale) result['AC-Scope-Locale'] = locale;
+  return result;
+}
+
 CS_FETCH_GRAPHQL.addBeforeHook(async (request) => {
   await catalogViewReady;
   const { fetchGraphQlHeaders } = CS_FETCH_GRAPHQL.getConfig();
-  return { ...request, headers: { ...request.headers, ...fetchGraphQlHeaders } };
+  return {
+    ...request,
+    headers: withCatalogViewLocale({ ...request.headers, ...fetchGraphQlHeaders }),
+  };
 });
 
 await initializeDropin(async () => {
