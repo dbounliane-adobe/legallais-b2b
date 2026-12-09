@@ -232,3 +232,15 @@
   color: var(--text-color);
   font: normal normal 700 2.2rem/2.6rem var(--body-font-family);
 }
+
+/* B2B: category excluded from the company's catalog */
+.block.product-list-page .product-list-page__unavailable {
+  margin: var(--spacing-big) 0;
+  padding: var(--spacing-medium);
+  border: 1px solid var(--lg-border);
+  border-radius: var(--lg-radius);
+  background-color: var(--lg-white);
+  color: var(--lg-black);
+  font: var(--type-body-1-strong-font);
+  text-align: center;
+}

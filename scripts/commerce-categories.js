@@ -189,6 +189,37 @@ export function getCategoryTree() {
   return treePromise;
 }
 
+const ACCESS_QUERY = `
+  query CATEGORY_ACCESS($slugs: [String!]) {
+    categoryTree(slugs: $slugs, depth: 1) {
+      slug
+    }
+  }
+`;
+
+/**
+ * Whether the shopper's catalog may list this category. Product search filters products by the
+ * catalog view, not by category: a product visible through another category still shows on the
+ * page of a category the company's shared catalog excludes. `categoryTree` does honour the view,
+ * so category pages check it first (any depth). Guests have no catalog view: always true.
+ * On a failed check the page stays available (display rule, not access control).
+ * @param {string} urlPath category url path, e.g. "legallais-pilote-rfi-demo/plomberie-promo"
+ * @returns {Promise<boolean>}
+ */
+export async function isCategoryAccessible(urlPath) {
+  if (!urlPath || !isLoggedIn()) return true;
+  try {
+    if (getConfigValue('commerce-companies-enabled') === true) {
+      await import('./initializers/company-switcher.js');
+    }
+    const data = await query(ACCESS_QUERY, { slugs: [urlPath] });
+    return (data?.categoryTree || []).some((category) => category.slug === urlPath);
+  } catch (e) {
+    console.warn('Category access check failed, page kept available:', e);
+    return true;
+  }
+}
+
 /** Link to the generic category page for a category urlPath. */
 export function getCategoryLink(urlPath) {
   const params = new URLSearchParams({ [CATEGORY_URL_PARAM]: urlPath });

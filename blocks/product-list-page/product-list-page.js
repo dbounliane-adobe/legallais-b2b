@@ -13,7 +13,11 @@ import { readBlockConfig } from '../../scripts/aem.js';
 import { fetchPlaceholders, getProductLink } from '../../scripts/commerce.js';
 import createProductTileSlots from '../../scripts/product-tiles.js';
 import { getSearchStateFromUrl, applySearchStateToUrl } from './search-url.js';
-import { CATEGORY_URL_PARAM, findCategory } from '../../scripts/commerce-categories.js';
+import {
+  CATEGORY_URL_PARAM,
+  findCategory,
+  isCategoryAccessible,
+} from '../../scripts/commerce-categories.js';
 
 // Initializers
 import '../../scripts/initializers/search.js';
@@ -30,6 +34,19 @@ export default async function decorate(block) {
   const urlCategory = !config.urlpath
     && new URL(window.location.href).searchParams.get(CATEGORY_URL_PARAM)?.trim();
   if (urlCategory) config.urlpath = urlCategory;
+
+  // B2B: product search filters products by the company's catalog view, not by category, so a
+  // category excluded from the company's shared catalog would still list products that are
+  // visible through another category. Don't list it (display rule; see commerce-categories.js).
+  if (config.urlpath && !(await isCategoryAccessible(config.urlpath))) {
+    block.textContent = '';
+    block.classList.add('product-list-page--unavailable');
+    const message = document.createElement('p');
+    message.className = 'product-list-page__unavailable';
+    message.textContent = 'Cette catégorie n\u2019est pas disponible pour votre compte.';
+    block.append(message);
+    return;
+  }
 
   const fragment = document.createRange()
     .createContextualFragment(`
