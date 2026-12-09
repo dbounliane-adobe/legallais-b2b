@@ -161,3 +161,13 @@ With a catalog view, Catalog Service search also requires `AC-Scope-Locale`. Set
 key `commerce-catalog-view-locale` (e.g. `"fr-FR"`, the locale of the company catalog views in
 Commerce) in `config.json`; `scripts/initializers/company-switcher.js` then sends it, **only**
 with `AC-View-Id` (sent without a view, it empties `categoryTree` for guests).
+
+### B2B shared catalogs (customer groups)
+
+Commerce returns the same category tree to every customer group: shared catalogs only filter
+products (checked 2026-12-09). For logged-in buyers the menu therefore also hides categories
+without any product visible to their group (one aliased `productSearch` count request), and
+category pages show "Cette catégorie n’est pas disponible pour votre compte." for them. A
+category excluded from a shared catalog while its products stay visible through another
+category can't be detected from the storefront (to be solved in Commerce: catalog views, or
+Adobe support).

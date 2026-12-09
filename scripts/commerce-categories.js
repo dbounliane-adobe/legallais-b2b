@@ -157,6 +157,49 @@ function guestCacheKey(rootId) {
   return `${TREE_CACHE_PREFIX}:${rootId}:${endpointBase()}:${JSON.stringify(headers)}`;
 }
 
+// Same visibility as the category page's product search (product-list-page)
+const LISTED_VISIBILITY = ['Search', 'Catalog, Search'];
+
+/**
+ * Number of products the shopper can see in each category (customer group / shared catalog
+ * applied by Catalog Service), with ONE request: one aliased productSearch per category.
+ * @param {string[]} slugs category url paths
+ * @returns {Promise<Map<string, number>>}
+ */
+async function countVisibleProducts(slugs) {
+  if (!slugs.length) return new Map();
+  const params = slugs.map((_, i) => `$c${i}: String!`).join(', ');
+  const fields = slugs.map((_, i) => `c${i}: productSearch(phrase: "", page_size: 1, filter: [`
+    + `{ attribute: "categoryPath", eq: $c${i} }, `
+    + `{ attribute: "visibility", in: ${JSON.stringify(LISTED_VISIBILITY)} }]) { total_count }`).join('\n');
+  const variables = Object.fromEntries(slugs.map((slug, i) => [`c${i}`, slug]));
+  const data = await query(`query CATEGORY_MENU_COUNTS(${params}) {\n${fields}\n}`, variables);
+  return new Map(slugs.map((slug, i) => [slug, data?.[`c${i}`]?.total_count ?? 0]));
+}
+
+/**
+ * Buyers: hide categories without any product visible to them. Commerce returns the same
+ * category tree to every customer group (shared catalogs only filter products, checked
+ * 2026-12-09), so a category whose products are all outside the buyer's shared catalog would
+ * otherwise show. A category excluded from the shared catalog while its products stay visible
+ * through another category can't be detected (Commerce limitation).
+ */
+async function withoutEmptyCategories(tree) {
+  try {
+    const slugs = tree.flatMap((c) => [c.urlPath, ...c.children.map((child) => child.urlPath)]);
+    const counts = await countVisibleProducts(slugs);
+    return tree
+      .filter((c) => counts.get(c.urlPath) > 0)
+      .map((c) => ({
+        ...c,
+        children: c.children.filter((child) => counts.get(child.urlPath) > 0),
+      }));
+  } catch (e) {
+    console.warn('Category product counts failed, full menu kept:', e);
+    return tree;
+  }
+}
+
 async function loadTree(rootId) {
   if (!isLoggedIn()) {
     const key = guestCacheKey(rootId);
@@ -171,7 +214,7 @@ async function loadTree(rootId) {
   if (getConfigValue('commerce-companies-enabled') === true) {
     await import('./initializers/company-switcher.js');
   }
-  return fetchTree(rootId);
+  return withoutEmptyCategories(await fetchTree(rootId));
 }
 
 /**
@@ -190,18 +233,23 @@ export function getCategoryTree() {
 }
 
 const ACCESS_QUERY = `
-  query CATEGORY_ACCESS($slugs: [String!]) {
+  query CATEGORY_ACCESS($slugs: [String!], $slug: String!) {
     categoryTree(slugs: $slugs, depth: 1) {
       slug
+    }
+    products: productSearch(phrase: "", page_size: 1, filter: [
+      { attribute: "categoryPath", eq: $slug },
+      { attribute: "visibility", in: ["Search", "Catalog, Search"] }
+    ]) {
+      total_count
     }
   }
 `;
 
 /**
- * Whether the shopper's catalog may list this category. Product search filters products by the
- * catalog view, not by category: a product visible through another category still shows on the
- * page of a category the company's shared catalog excludes. `categoryTree` does honour the view,
- * so category pages check it first (any depth). Guests have no catalog view: always true.
+ * Whether the shopper's catalog may list this category (logged-in buyers): the category is in
+ * their catalog view (`categoryTree`, when the company has one) AND has at least one product
+ * visible to their customer group (shared catalog). Any depth. Guests: always true.
  * On a failed check the page stays available (display rule, not access control).
  * @param {string} urlPath category url path, e.g. "legallais-pilote-rfi-demo/plomberie-promo"
  * @returns {Promise<boolean>}
@@ -212,8 +260,10 @@ export async function isCategoryAccessible(urlPath) {
     if (getConfigValue('commerce-companies-enabled') === true) {
       await import('./initializers/company-switcher.js');
     }
-    const data = await query(ACCESS_QUERY, { slugs: [urlPath] });
-    return (data?.categoryTree || []).some((category) => category.slug === urlPath);
+    const data = await query(ACCESS_QUERY, { slugs: [urlPath], slug: urlPath });
+    const inCatalogView = (data?.categoryTree || []).some((c) => c.slug === urlPath);
+    // same rule as the menu: no product visible to the buyer's group = not available
+    return inCatalogView && (data?.products?.total_count ?? 0) > 0;
   } catch (e) {
     console.warn('Category access check failed, page kept available:', e);
     return true;
